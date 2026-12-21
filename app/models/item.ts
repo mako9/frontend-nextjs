@@ -56,3 +56,20 @@ export function itemCategories(t) {
         { id: 'OTHER', label: t('item.category.other') },
     ]
 }
+
+/**
+ * The seven days, with the wire's own numbering: `startDayOfWeek`/`endDayOfWeek` are `java.time.DayOfWeek`,
+ * so 1 is Monday and 7 is Sunday, and an option's id is the value that goes out in the request. The order is
+ * the same 1..7, so the pickers read as a week and cannot offer a day that the API would not understand.
+ */
+export function weekDays(t) {
+    return [
+        { id: 1, label: t('weekday.monday') },
+        { id: 2, label: t('weekday.tuesday') },
+        { id: 3, label: t('weekday.wednesday') },
+        { id: 4, label: t('weekday.thursday') },
+        { id: 5, label: t('weekday.friday') },
+        { id: 6, label: t('weekday.saturday') },
+        { id: 7, label: t('weekday.sunday') },
+    ]
+}

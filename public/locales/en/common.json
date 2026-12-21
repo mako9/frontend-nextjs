@@ -73,7 +73,25 @@
         "approvalRequired": "Approval required by owner",
         "alreadyBooked": "Some dates are already booked and are not selectable.",
         "requiresApproval": "Requires approval",
-        "bookingRequested": "Booking request sent successfully."
+        "bookingRequested": "Booking request sent successfully.",
+        "availability": {
+            "title": "Lending windows",
+            "hint": "Leave this empty to allow bookings on any day. A booking has to fit inside one window, and a window cannot wrap from the end of the week to the start.",
+            "fromDay": "From day",
+            "toDay": "To day",
+            "fromTime": "From",
+            "toTime": "Until",
+            "addWindow": "Add window",
+            "removeWindow": "Remove",
+            "timeInvalid": "Window {{row}} has no valid time.",
+            "dayInvalid": "Window {{row}} has no valid day.",
+            "invertedWeek": "Window {{row}} ends earlier in the week than it starts. A window cannot wrap from Friday to Monday.",
+            "emptyWindow": "Window {{row}} starts and ends at the same moment, so nothing can be booked in it.",
+            "endsBeforeStart": "Window {{row}} ends before it starts on that day.",
+            "overlaps": "Window {{a}} and window {{b}} touch or overlap. Leave a gap between them.",
+            "availableUntil": "Available until",
+            "noUntil": "No end date"
+        }
     },
     "bookings": {
         "title": "My Bookings",
@@ -111,6 +129,14 @@
             "BOOKING_CANCELLED": "Booking cancelled",
             "BOOKING_RETURNED": "Item returned",
             "ITEM_BOOKED": "Your item was booked"
-        }
+        }    },
+    "weekday": {
+        "monday": "Monday",
+        "tuesday": "Tuesday",
+        "wednesday": "Wednesday",
+        "thursday": "Thursday",
+        "friday": "Friday",
+        "saturday": "Saturday",
+        "sunday": "Sunday"
     }
 }
