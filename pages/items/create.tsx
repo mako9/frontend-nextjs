@@ -17,6 +17,13 @@ import { useSession } from 'next-auth/react'
 import ImageGallery from '../../app/components/imageGallery'
 import FileUpload from '../../app/components/FileUpload'
 import Dropdown, { DropdownOption } from '../../app/components/dropdown'
+import AvailabilityEditor from '../../app/components/availabilityEditor'
+import {
+    dayInputToInstant,
+    draftToWindows,
+    validateWindows,
+    DraftWindow,
+} from '../../app/lib/availability'
 
 export async function getServerSideProps(context) {
     const session = await getServerSideSession(context)
@@ -64,6 +71,12 @@ export default function createItemPage({ myCommunities }) {
               }
             : null
     )
+    // The windows the owner is composing, and the day they mean by "available until". The day is kept as
+    // the <input type="date"> text and turned into an instant only at save: re-formatting it through Date on
+    // every keystroke is how a timezone ends up shifting a date by one.
+    const [availability, setAvailability] = useState<DraftWindow[]>([])
+    const [availableUntilDay, setAvailableUntilDay] = useState('')
+    const windowRejection = validateWindows(availability)
     const [imageUrls, setImageUrls] = useState<string[]>([])
     const [imageFiles, setImageFiles] = useState<File[]>([])
     const [currentImageIndex, setCurrentImageIndex] = useState(0)
@@ -91,6 +104,9 @@ export default function createItemPage({ myCommunities }) {
 
     const createItemWithLoading = clientSideRequest(createItem, state, setState)
     const onHandleItemCreate = async () => {
+        // The disabled button is what the owner sees; this is what makes the rule hold anyway. A set the
+        // backend dislikes would be answered with 200 and then read back as no restriction at all.
+        if (windowRejection) return
         const createdItem = await createItemWithLoading(
             {
                 street,
@@ -104,8 +120,8 @@ export default function createItemPage({ myCommunities }) {
                 categories: categories.map((category) => category.id),
                 communityUuid: community?.id ?? null,
                 userUuid: null,
-                availability: [],
-                availableUntil: null,
+                availability: draftToWindows(availability),
+                availableUntil: availableUntilDay === '' ? null : dayInputToInstant(availableUntilDay),
                 description: null,
                 communityName: '',
             },
@@ -193,6 +209,29 @@ export default function createItemPage({ myCommunities }) {
                 />
             </div>
             <br />
+            <h3>{t('item.availability.title')}</h3>
+            <AvailabilityEditor
+                drafts={availability}
+                onChange={setAvailability}
+                rejection={windowRejection}
+                t={t}
+            />
+            <br />
+            <h3>{t('item.availability.availableUntil')}</h3>
+            <input
+                aria-label={t('item.availability.availableUntil')}
+                className={inputStyles.input_left}
+                type="date"
+                value={availableUntilDay}
+                onChange={(event) => setAvailableUntilDay(event.target.value)}
+            />
+            {availableUntilDay !== '' ? (
+                <Button
+                    title={t('item.availability.noUntil')}
+                    onClick={() => setAvailableUntilDay('')}
+                />
+            ) : null}
+            <br />
             <br />
             <h3>{t('item.relatedCommunity')}</h3>
             <Dropdown
@@ -247,7 +286,11 @@ export default function createItemPage({ myCommunities }) {
             <br />
             <br />
             <div style={{ display: 'flex' }}>
-                <Button title={t('save')} onClick={onHandleItemCreate} />
+                <Button
+                    title={t('save')}
+                    onClick={onHandleItemCreate}
+                    isDisabled={windowRejection !== null}
+                />
             </div>
         </div>
     )

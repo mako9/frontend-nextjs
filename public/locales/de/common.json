@@ -73,7 +73,25 @@
         "approvalRequired": "Genehmigung durch Eigentümer erforderlich",
         "alreadyBooked": "Einige Termine sind bereits gebucht und können nicht gewählt werden.",
         "requiresApproval": "Genehmigung erforderlich",
-        "bookingRequested": "Buchungsanfrage erfolgreich gesendet."
+        "bookingRequested": "Buchungsanfrage erfolgreich gesendet.",
+        "availability": {
+            "title": "Ausleihzeiten",
+            "hint": "Leer lassen, um Buchungen an jedem Tag zu erlauben. Eine Buchung muss komplett in ein Zeitfenster passen, und ein Fenster kann nicht von Freitag auf Montag übergreifen.",
+            "fromDay": "Ab Tag",
+            "toDay": "Bis Tag",
+            "fromTime": "Von",
+            "toTime": "Bis",
+            "addWindow": "Fenster hinzufügen",
+            "removeWindow": "Entfernen",
+            "timeInvalid": "Fenster {{row}} hat keine gültige Uhrzeit.",
+            "dayInvalid": "Fenster {{row}} hat keinen gültigen Wochentag.",
+            "invertedWeek": "Fenster {{row}} endet in der Woche vor seinem Start. Ein Fenster kann nicht von Freitag auf Montag übergreifen.",
+            "emptyWindow": "Fenster {{row}} startet und endet im selben Moment, gebucht werden kann darin nichts.",
+            "endsBeforeStart": "Fenster {{row}} endet an diesem Tag vor seinem Start.",
+            "overlaps": "Fenster {{a}} und Fenster {{b}} berühren oder überlappen sich. Lass eine Lücke dazwischen.",
+            "availableUntil": "Verfügbar bis",
+            "noUntil": "Kein Enddatum"
+        }
     },
     "bookings": {
         "title": "Meine Buchungen",
@@ -111,6 +129,14 @@
             "BOOKING_CANCELLED": "Buchung storniert",
             "BOOKING_RETURNED": "Gegenstand zurückgegeben",
             "ITEM_BOOKED": "Dein Gegenstand wurde gebucht"
-        }
+        }    },
+    "weekday": {
+        "monday": "Montag",
+        "tuesday": "Dienstag",
+        "wednesday": "Mittwoch",
+        "thursday": "Donnerstag",
+        "friday": "Freitag",
+        "saturday": "Samstag",
+        "sunday": "Sonntag"
     }
 }

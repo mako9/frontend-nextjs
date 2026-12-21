@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import createItemPage, { getServerSideProps } from '../../../pages/items/create'
 import { StateProvider } from '../../../app/components/context'
 
@@ -77,5 +77,74 @@ describe('Create Item page — component', () => {
 
     test('has auth marker', () => {
         expect((createItemPage as any).auth).toBe(true)
+    })
+})
+
+// An owner who takes the time to say "weekdays 9 to 5" must not have that thrown away by the form. Before
+// this existed the create body hard-coded availability: [] (create.tsx:107), so a web-created item was
+// bookable on any day, and runbook.md's window table had to be measured by PUTting JSON at the API.
+describe('Create Item page — the lending window it sends', () => {
+    const renderPage = () =>
+        render(
+            <StateProvider>
+                <Page myCommunities={mockCommunitiesPage} />
+            </StateProvider>
+        )
+
+    beforeEach(() => {
+        const { createItem } = require('app/lib/items')
+        createItem.mockReset()
+        createItem.mockResolvedValue({ uuid: 'new-item' })
+    })
+
+    test('adds a lending window to the created item', async () => {
+        const { createItem } = require('app/lib/items')
+        renderPage()
+        fireEvent.click(screen.getByRole('button', { name: 'item.availability.addWindow' }))
+        fireEvent.click(screen.getByRole('button', { name: 'save' }))
+        await waitFor(() => expect(createItem).toHaveBeenCalled())
+        expect(createItem.mock.calls[0][0].availability).toEqual([
+            { startDayOfWeek: 1, endDayOfWeek: 1, startTimeAt: '09:00Z', endTimeAt: '17:00Z' },
+        ])
+    })
+
+    // The field says "available until", and the phone already sends the start of the day it picked. The web
+    // must mean the same instant, or the same two taps mean different things by a day depending on the device.
+    test('sends the start of the picked day as the end date', async () => {
+        const { createItem } = require('app/lib/items')
+        renderPage()
+        fireEvent.change(screen.getByLabelText('item.availability.availableUntil'), {
+            target: { value: '2027-03-05' },
+        })
+        fireEvent.click(screen.getByRole('button', { name: 'save' }))
+        await waitFor(() => expect(createItem).toHaveBeenCalled())
+        expect(createItem.mock.calls[0][0].availableUntil).toBe(
+            new Date('2027-03-05T00:00:00').toISOString()
+        )
+    })
+
+    test('no end date is sent as null, and the clear button gets back to it', async () => {
+        const { createItem } = require('app/lib/items')
+        renderPage()
+        fireEvent.change(screen.getByLabelText('item.availability.availableUntil'), {
+            target: { value: '2027-03-05' },
+        })
+        fireEvent.click(screen.getByRole('button', { name: 'item.availability.noUntil' }))
+        fireEvent.click(screen.getByRole('button', { name: 'save' }))
+        await waitFor(() => expect(createItem).toHaveBeenCalled())
+        expect(createItem.mock.calls[0][0].availableUntil).toBeNull()
+    })
+
+    // create.tsx:115 dereferences createdItem.uuid, so a save that must not happen must not reach the call.
+    test('the save button refuses to send a set the rules reject', async () => {
+        const { createItem } = require('app/lib/items')
+        renderPage()
+        fireEvent.click(screen.getByRole('button', { name: 'item.availability.addWindow' }))
+        fireEvent.click(screen.getByRole('button', { name: 'item.availability.addWindow' }))
+        // two identical rows: the second touches the first, which reads back as "no restriction" server-side
+        expect(screen.getByRole('button', { name: 'save' })).toBeDisabled()
+        expect(screen.getByText('item.availability.overlaps')).toBeInTheDocument()
+        fireEvent.click(screen.getByRole('button', { name: 'save' }))
+        expect(createItem).not.toHaveBeenCalled()
     })
 })

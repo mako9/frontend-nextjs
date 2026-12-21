@@ -32,8 +32,10 @@ export type Item = {
  * the Flutter model, which rebuilds the map from the four fields - so it survives a web save and dies on a
  * mobile save; and the server normalises `OffsetTime` to UTC (`08:30+01:00` is answered as `08:30Z`), so a
  * `string` here is only as meaningful as the writer's discipline.
- * No UI reads these fields yet - the availability editor is plan 2d's - but nothing may invent a second shape
- * for it either.
+ * The UI reads these now: `app/lib/availability.ts` parses and writes the two times - the only place `HH:mm`
+ * text is handled, and the only place a `Z` is written - and `app/components/availabilityEditor.tsx` edits the
+ * rows over it, with `weekDays(t)` below mapping a day number to a label. Nothing may invent a second shape for
+ * the four names, in this client or in Flutter.
  */
 export type ItemTimeInterval = {
     startDayOfWeek: number
@@ -54,5 +56,22 @@ export function itemCategories(t) {
         { id: 'TOOL', label: t('item.category.tool') },
         { id: 'ELECTRIC_DEVICE', label: t('item.category.electicDevice') },
         { id: 'OTHER', label: t('item.category.other') },
+    ]
+}
+
+/**
+ * The seven days, with the wire's own numbering: `startDayOfWeek`/`endDayOfWeek` are `java.time.DayOfWeek`,
+ * so 1 is Monday and 7 is Sunday, and an option's id is the value that goes out in the request. The order is
+ * the same 1..7, so the pickers read as a week and cannot offer a day that the API would not understand.
+ */
+export function weekDays(t) {
+    return [
+        { id: 1, label: t('weekday.monday') },
+        { id: 2, label: t('weekday.tuesday') },
+        { id: 3, label: t('weekday.wednesday') },
+        { id: 4, label: t('weekday.thursday') },
+        { id: 5, label: t('weekday.friday') },
+        { id: 6, label: t('weekday.saturday') },
+        { id: 7, label: t('weekday.sunday') },
     ]
 }
