@@ -19,6 +19,15 @@ import { useRouter } from 'next/router'
 import ImageGallery from '../imageGallery'
 import FileUpload from '../FileUpload'
 import { Item, itemCategories } from '../../models/item'
+import AvailabilityEditor from '../availabilityEditor'
+import {
+    dayInputToInstant,
+    dayInputValue,
+    draftToWindows,
+    validateWindows,
+    windowsToDraft,
+} from '../../lib/availability'
+import type { DraftWindow } from '../../lib/availability'
 
 export default function ownedItem(
     session,
@@ -51,6 +60,18 @@ export default function ownedItem(
     const [categories, setCategories] = useState(initialCategories)
     const [images, setImages] = useState<String[]>([])
     const [currentImageIndex, setCurrentImageIndex] = useState(0)
+
+    // Seeded from the item, then owned by this form: PATCH replaces the column, so the windows are only safe
+    // while they live in something the owner can see and change. These two `useState` calls are unconditional
+    // and above the `useEffect` below on purpose — `ownedItem` is *called* by pages/items/[id].tsx, so they
+    // join that page's hook list, and this repo has no react-hooks lint to catch getting the order wrong.
+    const [availability, setAvailability] = useState<DraftWindow[]>(() =>
+        windowsToDraft(itemData.availability ?? [])
+    )
+    const [availableUntilDay, setAvailableUntilDay] = useState(
+        dayInputValue(itemData.availableUntil)
+    )
+    const windowRejection = validateWindows(availability)
 
     useEffect(() => {
         const createdUrls: string[] = []
@@ -226,11 +247,37 @@ export default function ownedItem(
                 initialOption={categories}
             />
             <br />
+            <h3>{t('item.availability.title')}</h3>
+            <AvailabilityEditor
+                drafts={availability}
+                onChange={setAvailability}
+                rejection={windowRejection}
+                t={t}
+            />
+            <br />
+            <h3>{t('item.availability.availableUntil')}</h3>
+            <input
+                aria-label={t('item.availability.availableUntil')}
+                className={inputStyles.input_left}
+                type="date"
+                value={availableUntilDay}
+                onChange={(event) => setAvailableUntilDay(event.target.value)}
+            />
+            {availableUntilDay !== '' ? (
+                <Button
+                    title={t('item.availability.noUntil')}
+                    onClick={() => setAvailableUntilDay('')}
+                />
+            ) : null}
+            <br />
             <br />
             <div style={{ display: 'flex' }}>
                 <Button
                     title={t('save')}
-                    onClick={() =>
+                    isDisabled={windowRejection !== null}
+                    onClick={() => {
+                        // The disabled button is what the owner sees; this is what makes the rule hold anyway.
+                        if (windowRejection) return
                         editItemWithLoading(
                             {
                                 street,
@@ -246,14 +293,17 @@ export default function ownedItem(
                                 ),
                                 communityUuid: community ? community.id : null,
                                 userUuid: itemData.userUuid,
-                                availability: itemData.availability,
-                                availableUntil: itemData.availableUntil,
+                                availability: draftToWindows(availability),
+                                availableUntil:
+                                    availableUntilDay === ''
+                                        ? null
+                                        : dayInputToInstant(availableUntilDay),
                                 description: itemData.description,
                                 communityName: '',
                             },
                             session
                         )
-                    }
+                    }}
                 />
                 <Button title={t('delete')} onClick={onHandleItemDelete} />
             </div>
