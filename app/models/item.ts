@@ -32,8 +32,10 @@ export type Item = {
  * the Flutter model, which rebuilds the map from the four fields - so it survives a web save and dies on a
  * mobile save; and the server normalises `OffsetTime` to UTC (`08:30+01:00` is answered as `08:30Z`), so a
  * `string` here is only as meaningful as the writer's discipline.
- * No UI reads these fields yet - the availability editor is plan 2d's - but nothing may invent a second shape
- * for it either.
+ * The UI reads these now: `app/lib/availability.ts` parses and writes the two times - the only place `HH:mm`
+ * text is handled, and the only place a `Z` is written - and `app/components/availabilityEditor.tsx` edits the
+ * rows over it, with `weekDays(t)` below mapping a day number to a label. Nothing may invent a second shape for
+ * the four names, in this client or in Flutter.
  */
 export type ItemTimeInterval = {
     startDayOfWeek: number
