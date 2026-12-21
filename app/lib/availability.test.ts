@@ -1,8 +1,9 @@
-// The 21 rows below are the contract the lending-window editor enforces. Fourteen of them were sent to the
+// The 23 rows below are the contract the lending-window editor enforces. Fourteen of them were sent to the
 // packaged artifact on 2026-11-25 and read back - see backend-quarkus/docs/runbook.md,
 // "2026-11-25, plan 2d pre-flight", cited below as RB 1..14 in that table's own order. Three rows are
 // labelled derived: they follow from the measured ones and were not themselves sent. Four are client-side
-// guards for shapes the server was never probed with. The Flutter rule set
+// guards for shapes the server was never probed with, and two more pin the order of the checks rather than a
+// verdict. The Flutter rule set
 // (frontend_flutter/lib/model/availability_rules.dart) and its test carry the same table on purpose;
 // if you change one, change the other in the same commit.
 import {
@@ -171,6 +172,23 @@ const table: TableRow[] = [
         drafts: [row(1, 8, '09:00Z', '17:00Z')],
         verdict: { code: 'dayInvalid', index: 0 },
         source: 'guard: outside java.time.DayOfWeek',
+    },
+    // Everything above pins *verdicts*. The two rows here pin the *order* of the checks instead, because both
+    // rule files call that order load-bearing and nothing else in the table can see it: swapping the time and
+    // day checks, or running the same-day checks before the inverted-week one, leaves every existing verdict
+    // untouched in both clients. A one-sided reorder in a rule set that lives in two repositories is exactly
+    // the drift the shared table exists to catch, so the order gets rows of its own.
+    {
+        label: 'no time and day 0 (time checked before day)',
+        drafts: [row(0, 3, null, '17:00Z')],
+        verdict: { code: 'timeInvalid', index: 0 },
+        source: 'guard: pins the check order, not a measured shape',
+    },
+    {
+        label: 'Fri->Mon 09-09 (inverted week before empty window)',
+        drafts: [row(5, 1, '09:00Z', '09:00Z')],
+        verdict: { code: 'invertedWeek', index: 0 },
+        source: 'guard: pins the check order, not a measured shape',
     },
 ]
 

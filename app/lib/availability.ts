@@ -21,7 +21,7 @@ import { ItemTimeInterval } from '../models/item'
  * (`TimeIntervalModel.kt:38`). Every stored value it answers is UTC, so no non-`Z` value can be read here
  * except one a person typed at the API.
  *
- * The same rules exist in Flutter (`frontend_flutter/lib/model/availability_rules.dart`), and the 21-row
+ * The same rules exist in Flutter (`frontend_flutter/lib/model/availability_rules.dart`), and the 23-row
  * table in `availability.test.ts` is the same table there. One owner, two clients, one item: a set refused
  * by one and accepted by the other means the owner's restriction silently disappears when they switch
  * devices. Change one, change the other in the same commit.
