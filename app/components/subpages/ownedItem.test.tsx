@@ -43,6 +43,7 @@ const mockItemData = {
     availability: windows,
     availableUntil: availableUntil,
     description: 'A powerful drill',
+    requiresApproval: true,
     communityName: 'Test Community',
     firstImageUuid: null,
 }
@@ -50,8 +51,13 @@ const mockMyCommunities = [
     { uuid: 'com-1', name: 'Test Community' },
 ]
 
-const Wrapper = () =>
-    ownedItem(mockSession, mockItemData, [], mockMyCommunities, t)
+// `any` on purpose, and it is worth saying why rather than leaving it to look like carelessness: `Item` declares
+// every field except requiresApproval as required, which is its own inaccuracy about what the API actually
+// answers (several of them are nullable server-side and one is often absent). A test whose whole job is to hand
+// the component an incomplete payload cannot be written inside that type without a cast that lies in the other
+// direction. The default stays the full, real fixture; only the deliberately-short ones are loose.
+const Wrapper = ({item = mockItemData}: {item?: any}) =>
+    ownedItem(mockSession, item, [], mockMyCommunities, t)
 
 describe('ownedItem', () => {
     test('renders item name', () => {
@@ -83,18 +89,43 @@ describe('ownedItem', () => {
         expect(screen.getByDisplayValue('Munich')).toBeInTheDocument()
     })
 
-    test('renders requiresApproval checkbox', () => {
+    test('shows both switches as the item has them', () => {
         render(
             <StateProvider>
                 <Wrapper />
             </StateProvider>
         )
-        // The component renders two checkboxes: isActive (checked=true) and requiresApproval (checked=false)
+        // The component renders two checkboxes: isActive then requiresApproval. The fixture says both are on,
+        // and the point of the assertion is that they *follow the fixture* - the first version of this test
+        // handed the fixture no requiresApproval at all and expected unchecked, which proved nothing about the
+        // item and quietly defended a default that contradicts the server.
         const checkboxes = screen.getAllByRole('checkbox')
         expect(checkboxes.length).toBeGreaterThanOrEqual(2)
-        const requiresApprovalCheckbox = checkboxes[1]
-        expect(requiresApprovalCheckbox).toBeInTheDocument()
-        expect(requiresApprovalCheckbox).not.toBeChecked()
+        expect(checkboxes[0]).toBeChecked()
+        expect(checkboxes[1]).toBeChecked()
+    })
+
+    test('an item that does not answer requiresApproval is shown asking for approval', () => {
+        // The field is optional in the web type, so a payload without it has to land on the server's own
+        // default rather than the opposite one: approval is the product's baseline, and an untouched save
+        // here would otherwise switch an owner's bookings to auto-confirmed without them asking.
+        // Written out rather than spread off the fixture: the point of this payload is what is *not* in it,
+        // and an explicit short object says that better than a destructure of a name that starts with an
+        // underscore to dodge an unused-variable warning.
+        const withoutFlag = {
+            uuid: 'item-1',
+            name: 'Power Drill',
+            categories: ['TOOL'],
+            communityUuid: 'com-1',
+            isActive: true,
+            availability: windows,
+        }
+        render(
+            <StateProvider>
+                <Wrapper item={withoutFlag}/>
+            </StateProvider>
+        )
+        expect(screen.getAllByRole('checkbox')[1]).toBeChecked()
     })
 
     // PATCH replaces the availability column from the body, so what the edit form sends is what the item now

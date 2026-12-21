@@ -45,7 +45,7 @@ export default function ownedItem(
     const [postalCode, setPostalCode] = useState(itemData.postalCode)
     const [city, setCity] = useState(itemData.city)
     const [isActive, setIsActive] = useState(itemData.isActive)
-    const [requiresApproval, setRequiresApproval] = useState(itemData.requiresApproval ?? false)
+    const [requiresApproval, setRequiresApproval] = useState(itemData.requiresApproval ?? true)
     const initialCommunity = myCommunities.find(
         (e) => e.uuid === itemData.communityUuid
     )
